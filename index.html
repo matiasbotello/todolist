@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tareas</title>
+<style>
+body {
+  margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+  background: url("wp1897397-puppies-cute-wallpapers.jpg") center/cover no-repeat;
+  font-family: Arial, sans-serif; color: #fff;
+}
+#caja { background: rgba(0,0,0,0.6); padding: 20px; border-radius: 10px; text-align: center; width: 300px; }
+input, button { margin: 5px; padding: 8px; border: none; border-radius: 5px; }
+button { background: #00aaff; color: white; cursor: pointer; }
+ul { list-style: none; padding: 0; }
+li {
+  background: rgba(255,255,255,0.1); margin: 5px 0; padding: 5px; border-radius: 5px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+li.completed span { text-decoration: line-through; color: #ccc; }
+</style>
+</head>
+
+<body>
+<div id="caja">
+  <div id="login">
+    <h2>Login / Registro</h2>
+    <input id="user" placeholder="Usuario">
+    <input id="pass" type="password" placeholder="Contraseña">
+    <button onclick="registrar()">Registrar</button>
+    <button onclick="entrar()">Entrar</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="todo" style="display:none;">
+    <h2>Hola, <span id="nombre"></span></h2>
+    <input id="tarea" placeholder="Nueva tarea">
+    <button onclick="agregar()">Agregar</button>
+    <ul id="lista"></ul>
+    <button onclick="salir()">Cerrar sesión</button>
+  </div>
+</div>
+
+<script>
+const user = document.getElementById("user"), pass = document.getElementById("pass"),
+      msg = document.getElementById("msg"), login = document.getElementById("login"),
+      todo = document.getElementById("todo"), nombre = document.getElementById("nombre"),
+      tarea = document.getElementById("tarea"), lista = document.getElementById("lista");
+
+function registrar(){
+  if(!user.value || !pass.value) return msg.textContent="Completa los campos.";
+  if(localStorage[user.value]) msg.textContent="Usuario ya existe.";
+  else{ localStorage[user.value]=pass.value; msg.textContent="Registrado."; }
+}
+
+function entrar(){
+  if(localStorage[user.value]===pass.value){
+    localStorage.activo=user.value; mostrar(); 
+  } else msg.textContent="Datos incorrectos.";
+}
+
+function mostrar(){
+  login.style.display="none"; todo.style.display="block"; nombre.textContent=localStorage.activo; cargar();
+}
+
+function salir(){
+  localStorage.removeItem("activo"); todo.style.display="none"; login.style.display="block"; lista.innerHTML="";
+}
+
+function agregar(){
+  const txt=tarea.value.trim(); if(!txt) return;
+  const li=document.createElement("li"), span=document.createElement("span"), del=document.createElement("button");
+  span.textContent=txt; del.textContent="X";
+  del.onclick=()=>{ li.remove(); guardar(); };
+  li.onclick=()=>{ li.classList.toggle("completed"); guardar(); };
+  li.append(span,del); lista.append(li); guardar(); tarea.value="";
+}
+
+function guardar(){
+  const u=localStorage.activo, t=[...lista.querySelectorAll("li")].map(li=>({txt:li.firstChild.textContent, done:li.classList.contains("completed")}));
+  localStorage["tareas_"+u]=JSON.stringify(t);
+}
+
+function cargar(){
+  const u=localStorage.activo, t=JSON.parse(localStorage["tareas_"+u]||"[]");
+  lista.innerHTML=""; t.forEach(x=>{
+    const li=document.createElement("li"), s=document.createElement("span"), d=document.createElement("button");
+    s.textContent=x.txt; if(x.done) li.classList.add("completed");
+    d.textContent="X"; d.onclick=()=>{ li.remove(); guardar(); };
+    li.onclick=()=>{ li.classList.toggle("completed"); guardar(); };
+    li.append(s,d); lista.append(li);
+  });
+}
+
+if(localStorage.activo) mostrar();
+</script>
+</body>
+</html>
